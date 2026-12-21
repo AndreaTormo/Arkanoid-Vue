@@ -44,14 +44,13 @@
 import { computed } from 'vue';
 import { INITIAL_LIVES } from '../constants/gameConstants.js';
 
-// TODO (paso 1.3): declara las props con defineProps y guárdalas en `props`:
-//   score (Number, por defecto 0), lives (Number, por defecto INITIAL_LIVES)
-//   y level (Number, por defecto 1).
-//   Recuerda: un hijo nunca modifica sus props, solo las lee.
+const props = defineProps({
+  score: { type: Number, default: 0 },
+  lives: { type: Number, default: INITIAL_LIVES },
+  level: { type: Number, default: 1 },
+});
 
-// TODO (paso 1.4): crea el computed `formattedScore`: la puntuación como texto
-//   con ceros a la izquierda hasta 5 cifras (120 → "00120").
-//   Pista: String(...).padStart(5, '0')
+const formattedScore = computed(() => String(props.score).padStart(5, '0'));
 </script>
 
 <style scoped>

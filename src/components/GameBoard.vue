@@ -34,8 +34,13 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import Game from '../game/Game.js';
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from '../constants/gameConstants.js';
 
-// TODO (paso 1.5): declara con defineEmits los cinco eventos de la cabecera
-//   y guarda la función que devuelve en `emit`.
+const emit = defineEmits([
+  'score-update',
+  'lives-update',
+  'level-change',
+  'game-over',
+  'victory',
+]);
 
 /** Referencia al elemento <canvas> real (vale null hasta que se monta) */
 const canvasRef = ref(null);
@@ -46,15 +51,23 @@ const canvasRef = ref(null);
  */
 let game = null;
 
-// TODO (paso 1.6): en onMounted (el canvas ya existe en el DOM), crea el juego:
-//   game = new Game(canvasRef.value, { ...callbacks... })
-//   Cada callback emite el evento de Vue correspondiente, por ejemplo:
-//   onScoreUpdate: (score) => emit('score-update', score)
-//   Haz lo mismo con onLivesUpdate, onLevelChange, onGameOver y onVictory.
-//   Después arranca el bucle con game.start().
+onMounted(() => {
+  game = new Game(canvasRef.value, {
+    onScoreUpdate: (score) => emit('score-update', score),
+    onLivesUpdate: (lives) => emit('lives-update', lives),
+    onLevelChange: (level) => emit('level-change', level),
+    onGameOver: () => emit('game-over'),
+    onVictory: () => emit('victory'),
+  });
+  game.start();
+});
 
-// TODO (paso 1.7): en onBeforeUnmount, si hay juego, llama a game.destroy()
-//   y deja game a null. ¿Qué pasaría al pulsar REINTENTAR si no lo hicieras?
+onBeforeUnmount(() => {
+  if (game) {
+    game.destroy();
+    game = null;
+  }
+});
 </script>
 
 <style scoped>

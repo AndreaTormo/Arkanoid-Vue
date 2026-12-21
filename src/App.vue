@@ -29,10 +29,12 @@
     </div>
 
     <div v-else-if="gameState === 'playing'" class="game-screen">
-      <!-- TODO (paso 1.8): <GameUI> con las props score, lives y level. -->
-      <!-- TODO (paso 1.9): <GameBoard> escuchando sus eventos:
-           score-update, lives-update y level-change guardan el valor recibido
-           ($event) en score, lives y level. -->
+      <GameUI :score="score" :lives="lives" :level="level" />
+      <GameBoard
+        @score-update="score = $event"
+        @lives-update="lives = $event"
+        @level-change="level = $event"
+      />
       <!-- TODO (paso 6.7): game-over cambia gameState a 'gameover'
            y victory lo cambia a 'victory'. -->
     </div>
@@ -57,16 +59,19 @@ import { INITIAL_LIVES, MAX_LEVELS } from './constants/gameConstants.js';
 /** @type {import('vue').Ref<'menu'|'playing'|'gameover'|'victory'>} Pantalla visible */
 const gameState = ref('menu');
 
-// TODO (paso 1.10): crea con ref() el marcador: score (0), lives (INITIAL_LIVES)
-//   y level (1).
+const score = ref(0);
+const lives = ref(INITIAL_LIVES);
+const level = ref(1);
 
 /**
  * Reinicia el marcador y muestra el tablero.
  * Al pasar a 'playing', v-if monta un GameBoard nuevo, que crea un Game nuevo.
  */
 function startGame() {
-  // TODO (paso 1.11): pon score, lives y level a sus valores iniciales
-  //   (recuerda .value) y cambia gameState a 'playing'.
+  score.value = 0;
+  lives.value = INITIAL_LIVES;
+  level.value = 1;
+  gameState.value = 'playing';
 }
 </script>
 
