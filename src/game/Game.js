@@ -128,16 +128,24 @@ export default class Game {
    * @param {KeyboardEvent} event
    */
   handleKeyDown(event) {
-    switch (event.key) {
-      case 'ArrowLeft':
+    const key = event.key.toLowerCase();
+
+    switch (key) {
+      case 'arrowleft':
       case 'a':
-      case 'A':
         this.paddle.keys.left = true;
         this.paddle.useMouse = false;
         break;
-      // TODO (paso 2.6): flecha derecha, 'd' y 'D'. Igual que la izquierda.
-      // TODO (paso 2.7): barra espaciadora (' '): llama a event.preventDefault()
-      //   para que la página no haga scroll, y después a this.launchBall().
+      case 'arrowright':
+      case 'd':
+        this.paddle.keys.right = true;
+        this.paddle.useMouse = false;
+        break;
+      case ' ':
+        event.preventDefault();
+        this.paddle.keys.space = true;
+        // TODO (paso 3): usar keys.space para lanzar la pelota con launchBall().
+        break;
     }
   }
 
@@ -147,8 +155,21 @@ export default class Game {
    * @param {KeyboardEvent} event
    */
   handleKeyUp(event) {
-    // TODO (paso 2.8): con un switch como el de handleKeyDown, pon a false
-    //   keys.left o keys.right según la tecla que se haya soltado.
+    const key = event.key.toLowerCase();
+
+    switch (key) {
+      case 'arrowleft':
+      case 'a':
+        this.paddle.keys.left = false;
+        break;
+      case 'arrowright':
+      case 'd':
+        this.paddle.keys.right = false;
+        break;
+      case ' ':
+        this.paddle.keys.space = false;
+        break;
+    }
   }
 
   /** Lanza la pelota si está esperando. */

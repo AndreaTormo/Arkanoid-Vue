@@ -41,7 +41,7 @@ export default class Paddle {
     this.color = PADDLE_COLOR;
 
     /** Teclas pulsadas en este momento (las actualiza Game) */
-    this.keys = { left: false, right: false };
+    this.keys = { left: false, right: false, space: false };
 
     /** @type {boolean} true si el último control usado ha sido el ratón */
     this.useMouse = false;
@@ -53,21 +53,24 @@ export default class Paddle {
    * Mueve la paleta en cada fotograma.
    */
   update() {
-    // TODO (paso 2.1): si this.useMouse es true, acércate a this.targetX
-    //   avanzando un 20 % de la distancia que falta:
-    //   x = x + (targetX - x) * 0.2        (movimiento suave o "lerp")
-    // TODO (paso 2.2): si no, con el teclado: si keys.left está pulsada, resta
-    //   this.speed a x; si keys.right está pulsada, súmalo.
-    // TODO (paso 2.3): termina siempre llamando a this.clampPosition()
+    // El último dispositivo usado manda: handleMouseMove activa useMouse y
+    // handleKeyDown lo desactiva al pulsar una tecla de dirección, así que
+    // un targetX antiguo nunca bloquea el teclado.
+    if (this.useMouse) {
+      this.x += (this.targetX - this.x) * 0.2;
+    } else {
+      if (this.keys.left) this.x -= this.speed;
+      if (this.keys.right) this.x += this.speed;
+    }
+
+    this.clampPosition();
   }
 
   /**
    * Impide que la paleta se salga por la izquierda o por la derecha.
    */
   clampPosition() {
-    // TODO (paso 2.4): x nunca puede ser menor que 0
-    //   ni mayor que CANVAS_WIDTH - this.width.
-    //   Pista: se puede hacer en una línea con Math.max y Math.min.
+    this.x = Math.max(0, Math.min(this.x, CANVAS_WIDTH - this.width));
   }
 
   /**
@@ -77,8 +80,8 @@ export default class Paddle {
    * @param {number} mouseX - Posición X del ratón dentro del canvas
    */
   handleMouseMove(mouseX) {
-    // TODO (paso 2.5): activa el modo ratón (useMouse) y guarda en targetX
-    //   la posición que deja el CENTRO de la paleta bajo el cursor.
+    this.useMouse = true;
+    this.targetX = mouseX - this.width / 2;
   }
 
   /**
@@ -116,7 +119,7 @@ export default class Paddle {
   reset() {
     this.x = (CANVAS_WIDTH - this.width) / 2;
     this.targetX = this.x;
-    this.keys = { left: false, right: false };
+    this.keys = { left: false, right: false, space: false };
     this.useMouse = false;
   }
 }
