@@ -1,18 +1,3 @@
-<!--
-  GameUI.vue
-  ==========
-  Marcador del juego: puntuación, nivel y vidas.
-
-  Es un componente "presentacional": no tiene lógica de juego ni estado propio.
-  Recibe todo por props desde App.vue y solo lo pinta.
-
-  Props:
-  - score: puntuación actual
-  - lives: vidas que quedan
-  - level: nivel actual
-
-  👉 PASO 1 de la tarea.
--->
 <template>
   <div class="game-ui">
     <div class="ui-item score">
@@ -54,15 +39,6 @@ const formattedScore = computed(() => String(props.score).padStart(5, '0'));
 </script>
 
 <style scoped>
-/**
- * Estilos del componente GameUI
- * 
- * Layout horizontal con tres secciones:
- * [SCORE] [LEVEL] [LIVES]
- * 
- * Usa la fuente retro 'Press Start 2P' y colores neón
- * para mantener la estética del juego.
- */
 .game-ui {
   display: flex;
   justify-content: space-between;

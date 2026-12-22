@@ -1,20 +1,3 @@
-<!--
-  App.vue
-  =======
-  Componente raíz: decide qué pantalla se ve y guarda el marcador.
-
-  Pantallas (gameState):
-  - 'menu':     portada con el botón JUGAR
-  - 'playing':  marcador (GameUI) + tablero (GameBoard)
-  - 'gameover': sin vidas
-  - 'victory':  todos los niveles superados
-
-  Flujo de datos de una sola dirección:
-  - App pasa score, lives y level a GameUI por props.
-  - GameBoard avisa a App con eventos y App actualiza su estado.
-
-  👉 PASOS 1 y 6 de la tarea.
--->
 <template>
   <div class="app-container">
     <h1 class="game-title">ARKANOID</h1>
@@ -35,18 +18,7 @@
         @lives-update="lives = $event"
         @level-change="level = $event"
       />
-      <!-- TODO (paso 6.7): game-over cambia gameState a 'gameover'
-           y victory lo cambia a 'victory'. -->
     </div>
-
-    <!-- TODO (paso 6.8): pantalla 'gameover' (div con la clase gameover-screen):
-         título GAME OVER (gameover-title), puntuación final (gameover-score),
-         nivel alcanzado (gameover-level) y botón REINTENTAR (start-button)
-         que llama a startGame. -->
-
-    <!-- TODO (paso 6.9): pantalla 'victory' (victory-screen): título ¡VICTORIA!,
-         puntuación final, texto «¡Has completado los N niveles!» con MAX_LEVELS
-         y botón JUGAR DE NUEVO. -->
   </div>
 </template>
 
@@ -63,10 +35,6 @@ const score = ref(0);
 const lives = ref(INITIAL_LIVES);
 const level = ref(1);
 
-/**
- * Reinicia el marcador y muestra el tablero.
- * Al pasar a 'playing', v-if monta un GameBoard nuevo, que crea un Game nuevo.
- */
 function startGame() {
   score.value = 0;
   lives.value = INITIAL_LIVES;
@@ -76,12 +44,6 @@ function startGame() {
 </script>
 
 <style scoped>
-/**
- * Estilos del componente App
- * 
- * Se utiliza 'scoped' para que los estilos solo afecten a este componente.
- * La fuente 'Press Start 2P' da un estilo retro al juego.
- */
 .app-container {
   display: flex;
   flex-direction: column;

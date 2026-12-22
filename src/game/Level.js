@@ -1,22 +1,3 @@
-/**
- * Level.js
- * ========
- * Un nivel del juego: crea los ladrillos y sabe cuándo se ha superado.
- *
- * Responsabilidades:
- * - Colocar los ladrillos según el patrón del nivel
- * - Asignar a cada ladrillo el color y los puntos de su fila
- * - Contar los ladrillos destruidos y decir si el nivel está completo
- * - Dibujar todos sus ladrillos
- *
- * Patrones:
- * - Nivel 1: cuadrícula completa (5 × 10 = 50 ladrillos)
- * - Nivel 2: damero (solo donde fila + columna es par) → 25 ladrillos
- * - Nivel 3: pirámide invertida (cada fila tiene dos ladrillos menos) → 30 ladrillos
- *
- * 👉 PASO 4 de la tarea.
- */
-
 import Brick from './Brick.js';
 import {
   BRICK_ROWS,
@@ -45,23 +26,24 @@ export default class Level {
     this.generateBricks();
   }
 
-  /**
-   * Crea los ladrillos recorriendo filas y columnas.
-   * La cuadrícula se centra en horizontal.
-   */
   generateBricks() {
     this.bricks = [];
 
-    // TODO (paso 4.1): calcula el ancho total de la cuadrícula:
-    //   columnas · (ancho + separación) − separación     (la última no lleva hueco)
-    // TODO (paso 4.2): calcula el margen izquierdo para centrarla:
-    //   (CANVAS_WIDTH − ancho total) / 2
-    // TODO (paso 4.3): recorre las filas (row) y, dentro, las columnas (col).
-    //   - Si this.shouldPlaceBrick(row, col) es false, pasa a la siguiente (continue).
-    //   - x = margen izquierdo + col · (BRICK_WIDTH + BRICK_PADDING)
-    //   - y = BRICK_OFFSET_TOP + row · (BRICK_HEIGHT + BRICK_PADDING)
-    //   - color y puntos salen de BRICK_COLORS[row] y BRICK_POINTS[row]
-    //   - crea el ladrillo con new Brick(...) y añádelo a this.bricks
+    const totalWidth = BRICK_COLUMNS * (BRICK_WIDTH + BRICK_PADDING) - BRICK_PADDING;
+    const marginLeft = (CANVAS_WIDTH - totalWidth) / 2;
+
+    for (let row = 0; row < BRICK_ROWS; row++) {
+      for (let col = 0; col < BRICK_COLUMNS; col++) {
+        if (!this.shouldPlaceBrick(row, col)) continue;
+
+        const x = marginLeft + col * (BRICK_WIDTH + BRICK_PADDING);
+        const y = BRICK_OFFSET_TOP + row * (BRICK_HEIGHT + BRICK_PADDING);
+        const color = BRICK_COLORS[row];
+        const points = BRICK_POINTS[row];
+
+        this.bricks.push(new Brick(x, y, BRICK_WIDTH, BRICK_HEIGHT, color, points));
+      }
+    }
   }
 
   /**
@@ -77,15 +59,12 @@ export default class Level {
         return true;
 
       case 2:
-        // TODO (paso 4.4): damero. Hay ladrillo si (fila + columna) es par.
-        return true; // ← cámbialo
+        return (row + col) % 2 === 0;
 
       case 3: {
-        // TODO (paso 4.5): pirámide invertida. Calcula el centro de las columnas,
-        //   (BRICK_COLUMNS − 1) / 2, y la distancia de col a ese centro (Math.abs).
-        //   Hay ladrillo si esa distancia es menor que BRICK_COLUMNS / 2 − row.
-        //   Comprueba en papel que la fila 0 tiene 10 ladrillos y la fila 4 solo 2.
-        return true; // ← cámbialo
+        const center = (BRICK_COLUMNS - 1) / 2;
+        const distance = Math.abs(col - center);
+        return distance < BRICK_COLUMNS / 2 - row;
       }
 
       default:
@@ -104,21 +83,18 @@ export default class Level {
    * @returns {boolean} true si con este ladrillo se completa el nivel
    */
   registerDestruction() {
-    // TODO (paso 4.6): suma 1 a destroyedBricks y devuelve this.isComplete()
-    return false; // ← bórralo
+    this.destroyedBricks++;
+    return this.isComplete();
   }
 
   /** @returns {boolean} true si ya no quedan ladrillos */
   isComplete() {
-    // TODO (paso 4.7): el nivel está completo cuando los destruidos
-    //   llegan al total (this.totalBricks).
-    return false; // ← bórralo
+    return this.destroyedBricks >= this.totalBricks;
   }
 
   /** @returns {Brick[]} Solo los ladrillos que siguen en pie */
   getActiveBricks() {
-    // TODO (paso 4.8): devuelve los ladrillos con active a true (usa filter).
-    return []; // ← bórralo
+    return this.bricks.filter((brick) => brick.active);
   }
 
   /**

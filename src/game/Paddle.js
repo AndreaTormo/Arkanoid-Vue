@@ -1,21 +1,3 @@
-/**
- * Paddle.js
- * =========
- * La paleta que controla el jugador.
- *
- * Responsabilidades:
- * - Guardar su posición y tamaño
- * - Moverse con el teclado (← → o A D) o siguiendo al ratón
- * - No salirse nunca del canvas
- * - Dibujarse en el canvas
- *
- * La paleta no lee el teclado ni el ratón directamente: es Game quien
- * escucha los eventos y le dice qué teclas están pulsadas (this.keys)
- * o dónde está el ratón (handleMouseMove). Así esta clase no depende del DOM.
- *
- * 👉 PASO 2 de la tarea.
- */
-
 import {
   PADDLE_WIDTH,
   PADDLE_HEIGHT,
@@ -53,9 +35,6 @@ export default class Paddle {
    * Mueve la paleta en cada fotograma.
    */
   update() {
-    // El último dispositivo usado manda: handleMouseMove activa useMouse y
-    // handleKeyDown lo desactiva al pulsar una tecla de dirección, así que
-    // un targetX antiguo nunca bloquea el teclado.
     if (this.useMouse) {
       this.x += (this.targetX - this.x) * 0.2;
     } else {
@@ -74,9 +53,6 @@ export default class Paddle {
   }
 
   /**
-   * Recibe la X del ratón (ya en coordenadas del canvas) y fija el objetivo
-   * para que el centro de la paleta quede bajo el cursor.
-   *
    * @param {number} mouseX - Posición X del ratón dentro del canvas
    */
   handleMouseMove(mouseX) {
@@ -85,9 +61,6 @@ export default class Paddle {
   }
 
   /**
-   * Dibuja la paleta: rectángulo redondeado con degradado y brillo neón.
-   * (Ya está hecho: fíjate en save/restore y en cómo se crea el degradado.)
-   *
    * @param {CanvasRenderingContext2D} ctx - Contexto 2D del canvas
    */
   draw(ctx) {

@@ -1,23 +1,3 @@
-<!--
-  GameBoard.vue
-  =============
-  Puente entre Vue y el motor del juego (Game.js).
-
-  Responsabilidades:
-  - Pintar el <canvas>
-  - Al montarse, crear el Game y arrancar el bucle
-  - Traducir los avisos del motor (callbacks) a eventos de Vue (emits)
-  - Al desmontarse, destruir el Game para que no queden bucles ni listeners
-
-  Eventos que emite:
-  - score-update (score)   cambia la puntuación
-  - lives-update (lives)   cambian las vidas
-  - level-change (level)   empieza un nivel nuevo
-  - game-over              se han acabado las vidas
-  - victory                se han superado todos los niveles
-
-  👉 PASO 1 de la tarea.
--->
 <template>
   <div class="game-board-container">
     <canvas
@@ -42,13 +22,9 @@ const emit = defineEmits([
   'victory',
 ]);
 
-/** Referencia al elemento <canvas> real (vale null hasta que se monta) */
+
 const canvasRef = ref(null);
 
-/**
- * El motor del juego. No es reactivo a propósito: Vue no necesita
- * vigilar sus cambios (cambian 60 veces por segundo) y sería muy lento.
- */
 let game = null;
 
 onMounted(() => {
@@ -71,12 +47,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/**
- * Estilos del componente GameBoard
- * 
- * El canvas se centra y se le da un aspecto de "pantalla de arcade"
- * con un borde brillante y sombra.
- */
 .game-board-container {
   display: flex;
   justify-content: center;

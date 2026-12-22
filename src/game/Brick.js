@@ -1,29 +1,5 @@
-/**
- * Brick.js
- * ========
- * Clase que representa un ladrillo del juego Arkanoid.
- * 
- * Responsabilidades:
- * - Definir la posición y dimensiones de un ladrillo individual
- * - Almacenar su estado (activo/destruido)
- * - Almacenar sus puntos y color
- * - Renderizarse en el canvas
- * 
- * Cada ladrillo tiene:
- * - Una posición (x, y) en el canvas
- * - Unas dimensiones (ancho, alto)
- * - Un color que indica su fila/nivel de dificultad
- * - Un valor en puntos que se otorga al destruirlo
- * - Un estado booleano (activo = visible y destruible)
- * 
- * Los ladrillos son estáticos (no se mueven). Solo cambian
- * de estado cuando son golpeados por la pelota.
- */
-
 export default class Brick {
   /**
-   * Constructor de un ladrillo.
-   * 
    * @param {number} x - Posición X (esquina superior izquierda)
    * @param {number} y - Posición Y (esquina superior izquierda)
    * @param {number} width - Ancho del ladrillo en píxeles
@@ -52,25 +28,16 @@ export default class Brick {
     
     /**
      * @type {boolean} Estado del ladrillo
-     * true = activo (visible y destruible)
-     * false = destruido (invisible, no interactúa)
      */
     this.active = true;
     
     /**
-     * @type {number} Opacidad para animación de destrucción
-     * Se usa para un efecto de fade-out cuando es golpeado
+     * @type {number} 
      */
     this.opacity = 1;
   }
 
   /**
-   * Destruye el ladrillo.
-   * 
-   * Cambia el estado a inactivo.
-   * En una implementación más avanzada, aquí se podría
-   * iniciar una animación de partículas.
-   * 
    * @returns {number} Los puntos que otorga este ladrillo
    */
   destroy() {
@@ -79,11 +46,6 @@ export default class Brick {
   }
 
   /**
-   * Renderiza el ladrillo en el canvas.
-   * 
-   * Solo se dibuja si está activo.
-   * Incluye un gradiente para darle profundidad y un borde brillante.
-   * 
    * @param {CanvasRenderingContext2D} ctx - Contexto 2D del canvas
    */
   draw(ctx) {

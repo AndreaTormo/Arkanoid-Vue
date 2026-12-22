@@ -1,13 +1,3 @@
-/**
- * gameConstants.js
- * ================
- * Todas las constantes del juego en un único sitio.
- *
- * Ninguna clase escribe números "mágicos": los importa de aquí.
- * Así, para cambiar la dificultad o el aspecto del juego basta con
- * tocar este fichero, sin modificar la lógica.
- */
-
 /* ---------- Área de juego (canvas) ---------- */
 
 /** Ancho del canvas en píxeles */
