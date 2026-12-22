@@ -37,19 +37,28 @@ export default class CollisionDetector {
    * @returns {boolean} true si ha habido rebote
    */
   static checkPaddleCollision(ball, paddle) {
-    // TODO (paso 5.1): si la pelota no está bajando (dy <= 0), devuelve false.
-    // TODO (paso 5.2): comprueba si la toca:
-    //   - en vertical: la parte de abajo de la pelota (y + radio) ha llegado a
-    //     paddle.y y el centro (y) aún no ha pasado de paddle.y + paddle.height
-    //   - en horizontal: el centro x está entre paddle.x y paddle.x + paddle.width
-    //   Si no se cumplen las dos, devuelve false.
-    // TODO (paso 5.3): calcula el punto de impacto relativo, de -1 (borde
-    //   izquierdo) a 1 (borde derecho), y multiplícalo por MAX_BOUNCE_ANGLE.
-    // TODO (paso 5.4): nueva velocidad con ese ángulo (igual que en Ball.launch):
-    //   dx = speed · sen(ángulo)     dy = −speed · cos(ángulo)
-    // TODO (paso 5.5): saca la pelota de la paleta (y = paddle.y − radio),
-    //   acelérala con ball.increaseSpeed() y devuelve true.
-    return false; // ← bórralo
+    if (ball.dy <= 0) return false;
+
+    const hitsVertically =
+      ball.y + ball.radius >= paddle.y &&
+      ball.y <= paddle.y + paddle.height;
+    const hitsHorizontally =
+      ball.x >= paddle.x &&
+      ball.x <= paddle.x + paddle.width;
+
+    if (!hitsVertically || !hitsHorizontally) return false;
+
+    const paddleCenter = paddle.x + paddle.width / 2;
+    const relativeImpact = (ball.x - paddleCenter) / (paddle.width / 2);
+    const clampedImpact = Math.max(-1, Math.min(1, relativeImpact));
+    const angle = clampedImpact * MAX_BOUNCE_ANGLE;
+
+    ball.dx = ball.speed * Math.sin(angle);
+    ball.dy = -ball.speed * Math.cos(angle);
+
+    ball.y = paddle.y - ball.radius;
+    ball.increaseSpeed();
+    return true;
   }
 
   /**
@@ -74,16 +83,22 @@ export default class CollisionDetector {
       const distanceX = ball.x - closestX;
       const distanceY = ball.y - closestY;
 
-      // TODO (paso 5.6): si distanceX² + distanceY² es mayor o igual que el
-      //   radio², no hay choque con este ladrillo: continue.
-      //   (Se compara al cuadrado para no tener que hacer raíces cuadradas.)
+      if (distanceX * distanceX + distanceY * distanceY >= ball.radius * ball.radius) {
+        continue;
+      }
 
-      // TODO (paso 5.7): calcula cuánto se ha metido la pelota por cada eje:
-      //   overlapX = radio − |distanceX|      overlapY = radio − |distanceY|
-      // TODO (paso 5.8): si overlapX < overlapY el choque es lateral:
-      //   invierte dx y empuja x hacia fuera (+overlapX si distanceX > 0, si no −overlapX).
-      //   Si no, el choque es por arriba o por abajo: haz lo mismo con dy e y.
-      // TODO (paso 5.9): devuelve { brick, points: brick.destroy() }
+      const overlapX = ball.radius - Math.abs(distanceX);
+      const overlapY = ball.radius - Math.abs(distanceY);
+
+      if (overlapX < overlapY) {
+        ball.dx = -ball.dx;
+        ball.x += distanceX > 0 ? overlapX : -overlapX;
+      } else {
+        ball.dy = -ball.dy;
+        ball.y += distanceY > 0 ? overlapY : -overlapY;
+      }
+
+      return { brick, points: brick.destroy() };
     }
 
     return null;
