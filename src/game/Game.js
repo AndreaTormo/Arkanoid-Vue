@@ -26,6 +26,7 @@
 import Ball from './Ball.js';
 import Paddle from './Paddle.js';
 import Level from './Level.js';
+import PowerUp from './PowerUp.js';
 import CollisionDetector from './CollisionDetector.js';
 import {
   CANVAS_WIDTH,
@@ -57,7 +58,9 @@ export default class Game {
     this.lives = INITIAL_LIVES;
     this.levelNumber = 1;
     this.state = 'waiting';
+    this.paused = false;
     this.particles = [];
+    this.powerUps = [];
     this.transitionTimer = 0;
     this.animationId = null;
 
@@ -93,6 +96,8 @@ export default class Game {
     this.paddle.reset();
     this.resetBall();
     this.particles = [];
+    this.powerUps = [];
+    this.paused = false;
     this.state = 'waiting';
   }
 
@@ -145,6 +150,11 @@ export default class Game {
         event.preventDefault();
         this.paddle.keys.space = true;
         if (!event.repeat) this.launchBall();
+        break;
+      case 'p':
+        if (!event.repeat && this.state !== 'finished') {
+          this.paused = !this.paused;
+        }
         break;
     }
   }
@@ -206,6 +216,8 @@ export default class Game {
    * Actualiza todo lo que se mueve. Aquí no se dibuja nada.
    */
   update() {
+    if (this.paused) return;
+
     this.particles = CollisionDetector.updateParticles(this.particles);
 
     if (this.state === 'levelTransition') {
@@ -220,6 +232,7 @@ export default class Game {
     if (this.state === 'finished') return;
 
     this.paddle.update();
+    this.updatePowerUps();
     this.ball.update(this.paddle);
 
     if (this.state === 'waiting') return;
@@ -239,20 +252,47 @@ export default class Game {
   }
 
   /**
+   * Mueve las cápsulas y comprueba si la paleta recoge alguna.
+   */
+  updatePowerUps() {
+    for (const powerUp of this.powerUps) {
+      powerUp.update();
+
+      if (powerUp.active && powerUp.collidesWith(this.paddle)) {
+        powerUp.active = false;
+        this.paddle.activatePowerUp();
+      }
+    }
+
+    this.powerUps = this.powerUps.filter((powerUp) => powerUp.active);
+  }
+
+  /**
    * Suma los puntos, lanza las partículas y comprueba si el nivel ha acabado.
    *
    * @param {{brick: import('./Brick.js').default, points: number}} hit
    */
   handleBrickHit({ brick, points }) {
-    this.score += points;
-    this.callbacks.onScoreUpdate(this.score);
+    const destroyed = !brick.active;
 
-    const centerX = brick.x + brick.width / 2;
-    const centerY = brick.y + brick.height / 2;
-    this.particles.push(
-      ...CollisionDetector.createParticles(centerX, centerY, brick.color),
-    );
+    if (points > 0) {
+      this.score += points;
+      this.callbacks.onScoreUpdate(this.score);
+    }
 
+    if (destroyed) {
+      const centerX = brick.x + brick.width / 2;
+      const centerY = brick.y + brick.height / 2;
+      this.particles.push(
+        ...CollisionDetector.createParticles(centerX, centerY, brick.color),
+      );
+
+      if (brick.hasPowerUp) {
+        this.powerUps.push(new PowerUp(centerX, centerY));
+      }
+    }
+
+    if (!destroyed) return;
     if (!this.level.registerDestruction()) return;
 
     if (this.levelNumber >= MAX_LEVELS) {
@@ -300,11 +340,13 @@ export default class Game {
 
     this.level.draw(ctx);
     CollisionDetector.drawParticles(this.particles, ctx);
+    this.powerUps.forEach((powerUp) => powerUp.draw(ctx));
     this.paddle.draw(ctx);
     this.ball.draw(ctx);
 
     if (this.state === 'waiting') this.drawWaitingText();
     if (this.state === 'levelTransition') this.drawLevelTransitionText();
+    if (this.paused) this.drawPauseText();
   }
 
   /** Marco del área de juego. */
@@ -328,6 +370,19 @@ export default class Game {
     ctx.font = '14px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('PULSA ESPACIO O CLIC PARA LANZAR', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+    ctx.restore();
+  }
+
+  /** Texto de pausa. */
+  drawPauseText() {
+    const { ctx } = this;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '30px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PAUSA', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
     ctx.restore();
   }
 

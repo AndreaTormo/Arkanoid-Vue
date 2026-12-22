@@ -4,6 +4,7 @@
 
     <div v-if="gameState === 'menu'" class="menu-screen">
       <p class="menu-text">Juego clásico tipo Arkanoid</p>
+      <p class="menu-record">RÉCORD: {{ bestScore }}</p>
       <p class="menu-instructions">
         Mueve la paleta con el ratón o las teclas ← →<br />
         Pulsa ESPACIO o haz clic para lanzar la bola
@@ -26,12 +27,14 @@
       <h2 class="gameover-title">GAME OVER</h2>
       <p class="gameover-score">Puntuación: {{ score }}</p>
       <p class="gameover-level">Nivel: {{ level }}</p>
+      <p class="gameover-score">Récord: {{ bestScore }}</p>
       <button class="start-button" @click="startGame">REINTENTAR</button>
     </div>
 
     <div v-else-if="gameState === 'victory'" class="victory-screen">
       <h2 class="victory-title">¡VICTORIA!</h2>
       <p class="victory-score">Puntuación: {{ score }}</p>
+      <p class="victory-score">Récord: {{ bestScore }}</p>
       <p class="victory-text">Has superado todos los niveles</p>
       <button class="start-button" @click="startGame">REINTENTAR</button>
     </div>
@@ -39,10 +42,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import GameBoard from './components/GameBoard.vue';
 import GameUI from './components/GameUI.vue';
 import { INITIAL_LIVES, MAX_LEVELS } from './constants/gameConstants.js';
+
+const RECORD_KEY = 'arkanoid-best-score';
 
 /** @type {import('vue').Ref<'menu'|'playing'|'gameover'|'victory'>} Pantalla visible */
 const gameState = ref('menu');
@@ -50,6 +55,33 @@ const gameState = ref('menu');
 const score = ref(0);
 const lives = ref(INITIAL_LIVES);
 const level = ref(1);
+const bestScore = ref(0);
+
+function loadBestScore() {
+  try {
+    const saved = Number(localStorage.getItem(RECORD_KEY));
+    if (Number.isFinite(saved) && saved > 0) bestScore.value = saved;
+  } catch {
+    bestScore.value = 0;
+  }
+}
+
+function saveBestScore() {
+  try {
+    localStorage.setItem(RECORD_KEY, String(bestScore.value));
+  } catch {
+    // Si el almacenamiento no está disponible, se mantiene solo en memoria.
+  }
+}
+
+onMounted(loadBestScore);
+
+watch(score, (value) => {
+  if (value > bestScore.value) {
+    bestScore.value = value;
+    saveBestScore();
+  }
+});
 
 function startGame() {
   score.value = 0;
@@ -96,6 +128,12 @@ function startGame() {
 .menu-text {
   font-size: 0.8rem;
   color: #aaaaff;
+}
+
+.menu-record {
+  font-size: 0.7rem;
+  color: #ffdd00;
+  text-shadow: 0 0 6px #ffdd00;
 }
 
 .menu-instructions {

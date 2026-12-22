@@ -98,7 +98,7 @@ export default class CollisionDetector {
         ball.y += distanceY > 0 ? overlapY : -overlapY;
       }
 
-      return { brick, points: brick.destroy() };
+      return { brick, points: brick.hit() };
     }
 
     return null;

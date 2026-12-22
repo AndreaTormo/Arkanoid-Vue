@@ -28,6 +28,8 @@ export const PADDLE_Y = CANVAS_HEIGHT - 40;
 export const PADDLE_SPEED = 8;
 /** Color principal de la paleta */
 export const PADDLE_COLOR = '#00ffff';
+/** Ancho de la paleta mientras dura el potenciador */
+export const PADDLE_WIDE_WIDTH = 180;
 
 /* ---------- Ladrillos ---------- */
 
@@ -82,3 +84,12 @@ export const PARTICLE_COUNT = 8;
 export const PARTICLE_LIFETIME = 30;
 /** Velocidad máxima de salida de una partícula */
 export const PARTICLE_SPEED = 3;
+
+/* ---------- Potenciadores ---------- */
+
+/** Probabilidad de que un ladrillo suelte una cápsula */
+export const POWERUP_CHANCE = 0.25;
+/** Píxeles que cae la cápsula por fotograma */
+export const POWERUP_FALL_SPEED = 2.5;
+/** Fotogramas que dura el ensanchamiento de la paleta (480 ≈ 8 segundos) */
+export const POWERUP_DURATION_FRAMES = 480;

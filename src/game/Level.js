@@ -9,6 +9,7 @@ import {
   BRICK_POINTS,
   BRICK_COLORS,
   CANVAS_WIDTH,
+  POWERUP_CHANCE,
 } from '../constants/gameConstants.js';
 
 export default class Level {
@@ -40,8 +41,11 @@ export default class Level {
         const y = BRICK_OFFSET_TOP + row * (BRICK_HEIGHT + BRICK_PADDING);
         const color = BRICK_COLORS[row];
         const points = BRICK_POINTS[row];
+        const hits = this.levelNumber === 3 && row === 0 ? 2 : 1;
 
-        this.bricks.push(new Brick(x, y, BRICK_WIDTH, BRICK_HEIGHT, color, points));
+        const brick = new Brick(x, y, BRICK_WIDTH, BRICK_HEIGHT, color, points, hits);
+        brick.hasPowerUp = Math.random() < POWERUP_CHANCE;
+        this.bricks.push(brick);
       }
     }
   }
@@ -89,7 +93,7 @@ export default class Level {
 
   /** @returns {boolean} true si ya no quedan ladrillos */
   isComplete() {
-    return this.destroyedBricks >= this.totalBricks;
+    return this.bricks.every((brick) => !brick.active);
   }
 
   /** @returns {Brick[]} Solo los ladrillos que siguen en pie */

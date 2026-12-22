@@ -4,6 +4,8 @@ import {
   PADDLE_Y,
   PADDLE_SPEED,
   PADDLE_COLOR,
+  PADDLE_WIDE_WIDTH,
+  POWERUP_DURATION_FRAMES,
   CANVAS_WIDTH,
 } from '../constants/gameConstants.js';
 
@@ -29,6 +31,8 @@ export default class Paddle {
     this.useMouse = false;
     /** @type {number} Posición X a la que quiere llegar siguiendo al ratón */
     this.targetX = this.x;
+    /** @type {number} Fotogramas que le quedan al potenciador */
+    this.wideTimer = 0;
   }
 
   /**
@@ -42,6 +46,30 @@ export default class Paddle {
       if (this.keys.right) this.x += this.speed;
     }
 
+    if (this.wideTimer > 0) {
+      this.wideTimer--;
+      if (this.wideTimer === 0) this.setWidth(PADDLE_WIDTH);
+    }
+
+    this.clampPosition();
+  }
+
+  /**
+   * Ensancha la paleta durante unos segundos manteniéndola centrada.
+   */
+  activatePowerUp() {
+    this.setWidth(PADDLE_WIDE_WIDTH);
+    this.wideTimer = POWERUP_DURATION_FRAMES;
+  }
+
+  /**
+   * @param {number} width - Nuevo ancho de la paleta
+   */
+  setWidth(width) {
+    const center = this.x + this.width / 2;
+    this.width = width;
+    this.x = center - this.width / 2;
+    this.targetX = this.x;
     this.clampPosition();
   }
 
@@ -90,6 +118,8 @@ export default class Paddle {
    * Se usa al empezar un nivel nuevo.
    */
   reset() {
+    this.width = PADDLE_WIDTH;
+    this.wideTimer = 0;
     this.x = (CANVAS_WIDTH - this.width) / 2;
     this.targetX = this.x;
     this.keys = { left: false, right: false, space: false };
