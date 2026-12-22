@@ -144,7 +144,7 @@ export default class Game {
       case ' ':
         event.preventDefault();
         this.paddle.keys.space = true;
-        // TODO (paso 3): usar keys.space para lanzar la pelota con launchBall().
+        if (!event.repeat) this.launchBall();
         break;
     }
   }
@@ -174,7 +174,7 @@ export default class Game {
 
   /** Lanza la pelota si está esperando. */
   launchBall() {
-    if (this.state !== 'waiting') return;
+    if (this.state !== 'waiting' || this.ball.state !== 'attached') return;
     this.ball.launch();
     this.state = 'playing';
   }
@@ -225,8 +225,10 @@ export default class Game {
 
     if (this.state === 'waiting') return;
 
-    // TODO (paso 3.12): si this.ball.checkWallCollision() devuelve true,
-    //   llama a this.handleBallLost() y sal de la función.
+    if (this.ball.checkWallCollision()) {
+      this.handleBallLost();
+      return;
+    }
 
     // TODO (paso 5.10): comprueba el rebote con la paleta
     //   (CollisionDetector.checkPaddleCollision).
@@ -260,9 +262,17 @@ export default class Game {
    * la pelota vuelve a la paleta.
    */
   handleBallLost() {
-    // TODO (paso 3.13): resta una vida y avisa con this.callbacks.onLivesUpdate.
-    // TODO (paso 3.14): si no quedan vidas: estado 'finished' y
-    //   this.callbacks.onGameOver(). Si quedan: this.resetBall() y estado 'waiting'.
+    if (this.state !== 'playing') return;
+
+    this.lives--;
+    this.callbacks.onLivesUpdate(this.lives);
+
+    if (this.lives > 0) {
+      this.resetBall();
+      this.state = 'waiting';
+    } else {
+      this.state = 'finished';
+    }
   }
 
   /* ------------------------------------------------------------------ */
