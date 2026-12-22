@@ -17,7 +17,23 @@
         @score-update="score = $event"
         @lives-update="lives = $event"
         @level-change="level = $event"
+        @game-over="gameState = 'gameover'"
+        @victory="gameState = 'victory'"
       />
+    </div>
+
+    <div v-else-if="gameState === 'gameover'" class="gameover-screen">
+      <h2 class="gameover-title">GAME OVER</h2>
+      <p class="gameover-score">Puntuación: {{ score }}</p>
+      <p class="gameover-level">Nivel: {{ level }}</p>
+      <button class="start-button" @click="startGame">REINTENTAR</button>
+    </div>
+
+    <div v-else-if="gameState === 'victory'" class="victory-screen">
+      <h2 class="victory-title">¡VICTORIA!</h2>
+      <p class="victory-score">Puntuación: {{ score }}</p>
+      <p class="victory-text">Has superado todos los niveles</p>
+      <button class="start-button" @click="startGame">REINTENTAR</button>
     </div>
   </div>
 </template>

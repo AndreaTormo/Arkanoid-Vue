@@ -206,8 +206,7 @@ export default class Game {
    * Actualiza todo lo que se mueve. Aquí no se dibuja nada.
    */
   update() {
-    // TODO (paso 6.4): actualiza las partículas con CollisionDetector.updateParticles
-    //   y guarda en this.particles lo que devuelve.
+    this.particles = CollisionDetector.updateParticles(this.particles);
 
     if (this.state === 'levelTransition') {
       this.transitionTimer--;
@@ -248,9 +247,11 @@ export default class Game {
     this.score += points;
     this.callbacks.onScoreUpdate(this.score);
 
-    // TODO (paso 6.5): añade a this.particles las partículas que crea
-    //   CollisionDetector.createParticles en el centro del ladrillo, con su color.
-    //   Pista: push(...array) añade todos los elementos de un array.
+    const centerX = brick.x + brick.width / 2;
+    const centerY = brick.y + brick.height / 2;
+    this.particles.push(
+      ...CollisionDetector.createParticles(centerX, centerY, brick.color),
+    );
 
     if (!this.level.registerDestruction()) return;
 
@@ -278,6 +279,7 @@ export default class Game {
       this.state = 'waiting';
     } else {
       this.state = 'finished';
+      this.callbacks.onGameOver();
     }
   }
 
@@ -297,8 +299,7 @@ export default class Game {
     this.drawBorder();
 
     this.level.draw(ctx);
-    // TODO (paso 6.6): dibuja las partículas con CollisionDetector.drawParticles
-    //   (después de los ladrillos y antes de la paleta).
+    CollisionDetector.drawParticles(this.particles, ctx);
     this.paddle.draw(ctx);
     this.ball.draw(ctx);
 
